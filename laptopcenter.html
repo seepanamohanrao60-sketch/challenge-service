@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Laptop Service Dashboard</title>
+<style>
+  /* Reset and basic styles */
+  * {
+    box-sizing: border-box;
+    margin: 0; padding: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  }
+
+  body {
+    background: url('https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=1470&q=80') no-repeat center center fixed;
+    background-size: cover;
+    color: #fff;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  header {
+    background: rgba(0, 0, 0, 0.7);
+    padding: 1rem 2rem;
+    text-align: center;
+    font-size: 2rem;
+    font-weight: bold;
+    letter-spacing: 2px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.5);
+  }
+
+  nav {
+    background: rgba(0,0,0,0.6);
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    padding: 1rem;
+    overflow-x: auto;
+  }
+
+  nav img {
+    width: 80px;
+    height: 60px;
+    object-fit: contain;
+    cursor: pointer;
+    border: 2px solid transparent;
+    border-radius: 5px;
+    transition: border-color 0.3s ease;
+  }
+
+  nav img.active,
+  nav img:hover {
+    border-color: #00ffff;
+  }
+
+  main {
+    flex: 1;
+    background: rgba(0, 0, 0, 0.6);
+    margin: 1rem 2rem 2rem 2rem;
+    border-radius: 10px;
+    padding: 1rem 2rem;
+    display: flex;
+    gap: 2rem;
+    flex-wrap: wrap;
+  }
+
+  .details {
+    flex: 1 1 300px;
+    color: #00ffff;
+  }
+
+  .details h2 {
+    margin-bottom: 0.5rem;
+    border-bottom: 1px solid #00ffff;
+    padding-bottom: 0.3rem;
+  }
+
+  .details p {
+    font-size: 1.1rem;
+    margin-bottom: 0.8rem;
+  }
+
+  .chart-container {
+    flex: 1 1 400px;
+    min-width: 300px;
+    background: #111;
+    border-radius: 10px;
+    padding: 1rem;
+  }
+
+  .chart-container canvas {
+    width: 100% !important;
+    height: 300px !important;
+  }
+
+  footer {
+    background: rgba(0, 0, 0, 0.7);
+    text-align: center;
+    padding: 0.8rem;
+    font-size: 0.9rem;
+    color: #ccc;
+  }
+
+  /* Scrollbar for nav */
+  nav::-webkit-scrollbar {
+    height: 8px;
+  }
+  nav::-webkit-scrollbar-thumb {
+    background-color: #00ffffaa;
+    border-radius: 4px;
+  }
+</style>
+</head>
+<body>
+
+<header>Laptop Service Dashboard</header>
+
+<nav id="laptop-nav">
+  <!-- Laptop thumbnails with alt text -->
+  <img src="https://cdn-icons-png.flaticon.com/512/1170/1170576.png" alt="Dell Laptop" data-id="dell" class="active" />
+  <img src="https://cdn-icons-png.flaticon.com/512/919/919851.png" alt="HP Laptop" data-id="hp" />
+  <img src="https://cdn-icons-png.flaticon.com/512/919/919832.png" alt="Lenovo Laptop" data-id="lenovo" />
+  <img src="https://cdn-icons-png.flaticon.com/512/919/919825.png" alt="Asus Laptop" data-id="asus" />
+  <img src="https://cdn-icons-png.flaticon.com/512/919/919827.png" alt="Apple MacBook" data-id="apple" />
+</nav>
+
+<main>
+  <section class="details" id="laptop-details">
+    <!-- Laptop details appear here -->
+    <h2>Dell Inspiron 15</h2>
+    <p><strong>Model:</strong> Inspiron 15 5000</p>
+    <p><strong>Service Status:</strong> Under Warranty</p>
+    <p><strong>Last Service Date:</strong> 2025-06-20</p>
+    <p><strong>Issue Reported:</strong> Battery draining fast</p>
+    <p><strong>Technician Notes:</strong> Replaced battery, updated BIOS</p>
+  </section>
+
+  <section class="chart-container">
+    <canvas id="serviceChart"></canvas>
+  </section>
+</main>
+
+<footer>
+  &copy; 2025 Laptop Service Dashboard
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  const laptops = {
+    dell: {
+      name: "Dell Inspiron 15",
+      model: "Inspiron 15 5000",
+      status: "Under Warranty",
+      lastService: "2025-06-20",
+      issue: "Battery draining fast",
+      notes: "Replaced battery, updated BIOS",
+      chartData: [80, 75, 90, 70, 60], // Example values for service parameters
+      chartLabels: ["Battery", "Screen", "Keyboard", "Performance", "Connectivity"]
+    },
+    hp: {
+      name: "HP Pavilion 14",
+      model: "Pavilion 14-ce",
+      status: "Out of Warranty",
+      lastService: "2024-12-10",
+      issue: "Overheating",
+      notes: "Cleaned fans, replaced thermal paste",
+      chartData: [70, 85, 75, 60, 80],
+      chartLabels: ["Battery", "Screen", "Keyboard", "Performance", "Connectivity"]
+    },
+    lenovo: {
+      name: "Lenovo ThinkPad X1",
+      model: "ThinkPad X1 Carbon",
+      status: "Under Warranty",
+      lastService: "2025-03-15",
+      issue: "Slow startup",
+      notes: "Optimized startup programs, upgraded RAM",
+      chartData: [85, 80, 90, 85, 75],
+      chartLabels: ["Battery", "Screen", "Keyboard", "Performance", "Connectivity"]
+    },
+    asus: {
+      name: "ASUS ROG Zephyrus",
+      model: "Zephyrus G14",
+      status: "Under Warranty",
+      lastService: "2025-08-01",
+      issue: "GPU driver crash",
+      notes: "Reinstalled drivers, updated OS",
+      chartData: [75, 70, 80, 90, 65],
+      chartLabels: ["Battery", "Screen", "Keyboard", "Performance", "Connectivity"]
+    },
+    apple: {
+      name: "Apple MacBook Pro",
+      model: "MacBook Pro 16-inch",
+      status: "Out of Warranty",
+      lastService: "2025-01-10",
+      issue: "Keyboard unresponsive keys",
+      notes: "Replaced keyboard assembly",
+      chartData: [90, 95, 60, 85, 90],
+      chartLabels: ["Battery", "Screen", "Keyboard", "Performance", "Connectivity"]
+    }
+  };
+
+  const navImages = document.querySelectorAll('#laptop-nav img');
+  const detailsSection = document.getElementById('laptop-details');
+
+  // Chart.js instance
+  let chart;
+
+  function updateDashboard(id) {
+    const laptop = laptops[id];
+    if (!laptop) return;
+
+    // Update details
+    detailsSection.innerHTML = `
+      <h2>${laptop.name}</h2>
+      <p><strong>Model:</strong> ${laptop.model}</p>
+      <p><strong>Service Status:</strong> ${laptop.status}</p>
+      <p><strong>Last Service Date:</strong> ${laptop.lastService}</p>
+      <p><strong>Issue Reported:</strong> ${laptop.issue}</p>
+      <p><strong>Technician Notes:</strong> ${laptop.notes}</p>
+    `;
+
+    // Update chart
+    if (chart) {
+      chart.destroy();
+    }
+
+    const ctx = document.getElementById('serviceChart').getContext('2d');
+    chart = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: laptop.chartLabels,
+        datasets: [{
+          label: 'Service Quality (%)',
+          data: laptop.chartData,
+          backgroundColor: 'rgba(0, 255, 255, 0.7)',
+          borderColor: 'rgba(0, 255, 255, 1)',
+          borderWidth: 1,
+          borderRadius: 5,
+          barPercentage: 0.6
+        }]
+      },
+      options: {
+        scales: {
+          y: {
+            beginAtZero: true,
+            max: 100,
+            ticks: { color: '#00ffff' },
+            grid: { color: '#00ffff33' }
+          },
+          x: {
+            ticks: { color: '#00ffff' },
+            grid: { color: '#00ffff22' }
+          }
+        },
+        plugins: {
+          legend: {
+            labels: { color: '#00ffff' }
+          }
+        },
+        responsive: true,
+        maintainAspectRatio: false,
+      }
+    });
+  }
+
+  // Initial load
+  updateDashboard('dell');
+
+  navImages.forEach(img => {
+    img.addEventListener('click', () => {
+      // Remove active class from all
+      navImages.forEach(i => i.classList.remove('active'));
+      img.classList.add('active');
+      updateDashboard(img.dataset.id);
+    });
+  });
+</script>
+
+</body>
+</html>
